@@ -27,7 +27,8 @@ def test_production_lock_satisfies_requirement(requirement):
     }
     pin = locked[canonicalize_name(requirement.name)]
     specifiers = list(pin.specifier)
-    assert len(specifiers) == 1 and specifiers[0].operator == "=="
+    assert len(specifiers) == 1, f"{pin} must have exactly one version pin"
+    assert specifiers[0].operator == "==", f"{pin} must use an exact version pin"
     assert requirement.specifier.contains(specifiers[0].version), (
         f"{pin} does not satisfy {requirement}; regenerate requirements.lock with uv"
     )
