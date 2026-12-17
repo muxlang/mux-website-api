@@ -16,6 +16,8 @@ ARG MUX_VERSION=0.16.0
 ARG TARGETARCH=amd64
 # Patch the pinned base image's APT before using it for further package fetches.
 ARG APT_VERSION=2.8.4ubuntu0.1
+# The pinned base predates Ubuntu's shadow fix for CVE-2026-150246.
+ARG SHADOW_VERSION=1:4.13+dfsg1-4ubuntu3.4
 # Keep the isolation boundary packages explicit. These are amd64 versions from
 # Ubuntu Noble security; update them deliberately with the base-image refresh.
 ARG BUBBLEWRAP_VERSION=0.9.0-1ubuntu0.3
@@ -29,6 +31,7 @@ RUN set -eux; \
     apt-get update -o Acquire::Retries=0; \
     apt-get install -y --no-install-recommends \
         "apt=${APT_VERSION}" \
+        "login=${SHADOW_VERSION}" "passwd=${SHADOW_VERSION}" \
         "bubblewrap=${BUBBLEWRAP_VERSION}" ca-certificates curl gnupg lsb-release \
         "util-linux=${UTIL_LINUX_VERSION}" wget; \
     wget --inet4-only --max-redirect=0 -O /usr/share/keyrings/llvm-snapshot.gpg.key https://apt.llvm.org/llvm-snapshot.gpg.key; \
