@@ -99,8 +99,15 @@ in the same image and do not require a second Fly application or machine.
 ## Deployment
 
 ```bash
-fly deploy
+fly deploy --ha=false
+fly machines list -a mux-lang-api
 ```
+
+Keep this application at one machine. The `--ha=false` flag prevents Fly from
+adding a spare machine during deployment. Check the machine list after each
+deploy; if a second machine exists, scale the application back to one with
+`fly scale count 1 -a mux-lang-api`. The existing machine stops when idle because
+`fly.toml` sets `min_machines_running = 0`.
 
 The slim image bundles clang-22 + the LLVM runtime libraries (the compiler shells
 out to clang and links LLVM at compile time) and sets `MUX_RUNTIME_LIB` so it
