@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2026-12-17
+
+### Changed
+
+- Pin the playground to released Mux 0.16.0 and verify its Linux archive
+  before installing it in the API image.
+- Update the pinned Ubuntu shadow packages for CVE-2026-150246.
+- Deploy with one Fly machine and check the machine count after each release.
+
 ## 2026-10-23
 
 ### Changed

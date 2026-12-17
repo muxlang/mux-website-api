@@ -9,13 +9,15 @@
 FROM ubuntu:24.04@sha256:33ceb71981b602c1a7443a53469e4dba065f7503eab3078a2d7a57a2ab987517
 
 # The Mux compiler release the playground runs. Bump deliberately to upgrade.
-ARG MUX_VERSION=0.15.0
+ARG MUX_VERSION=0.16.0
 # The released compiler currently ships amd64 only. BuildKit supplies
 # TARGETARCH for the requested target platform; use it rather than uname so a
 # cross-build cannot accidentally inspect the builder's architecture.
 ARG TARGETARCH=amd64
 # Patch the pinned base image's APT before using it for further package fetches.
 ARG APT_VERSION=2.8.4ubuntu0.1
+# The pinned base predates Ubuntu's shadow fix for CVE-2026-150246.
+ARG SHADOW_VERSION=1:4.13+dfsg1-4ubuntu3.4
 # Keep the isolation boundary packages explicit. These are amd64 versions from
 # Ubuntu Noble security; update them deliberately with the base-image refresh.
 ARG BUBBLEWRAP_VERSION=0.9.0-1ubuntu0.3
@@ -29,6 +31,7 @@ RUN set -eux; \
     apt-get update -o Acquire::Retries=0; \
     apt-get install -y --no-install-recommends \
         "apt=${APT_VERSION}" \
+        "login=${SHADOW_VERSION}" "passwd=${SHADOW_VERSION}" \
         "bubblewrap=${BUBBLEWRAP_VERSION}" ca-certificates curl gnupg lsb-release \
         "util-linux=${UTIL_LINUX_VERSION}" wget; \
     wget --inet4-only --max-redirect=0 -O /usr/share/keyrings/llvm-snapshot.gpg.key https://apt.llvm.org/llvm-snapshot.gpg.key; \
@@ -37,7 +40,7 @@ RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends clang-22 llvm-22 python3 python3-pip zlib1g-dev; \
     case "$TARGETARCH" in \
-        amd64) target="linux-x86_64"; archive_sha="bdfaa138f274bd5c144987945d705cddaea03f2a77ac2cae1870bff2d36e71fa" ;; \
+        amd64) target="linux-x86_64"; archive_sha="4db354139b1892620fed0d14b53fffa1ce237ed07ea0cd785ccc50ee3cb308c3" ;; \
         arm64) echo "unsupported architecture: $TARGETARCH (mux v${MUX_VERSION} has no published arm64 compiler asset)" >&2; exit 1 ;; \
         *) echo "unsupported architecture: ${TARGETARCH:-unknown}" >&2; exit 1 ;; \
     esac; \
